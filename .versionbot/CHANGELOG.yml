@@ -1,4 +1,69 @@
 - commits:
+    - subject: Guard against trusting the compromised eMudhra intermediates
+      hash: b4f7421e009506fc7df004df1e8dfa89514daa59
+      body: >
+        On noble (Orin, AGX Thor), fail the build unless ca-certificates is at
+
+        least 20260816ubuntu0.24.04.1 (USN-8944-1). The check sits in the same
+
+        RUN as the install, so the builder can't reuse a stale cached layer.
+
+
+        On bionic (Nano, TX2, Xavier AGX, Xavier NX), the fix is only available
+
+        through Ubuntu Pro ESM (USN-8944-2). Distrust emSign ECC Root CA - G3
+        and
+
+        AAA Certificate Services in /etc/ca-certificates.conf instead, and fail
+
+        the build if either is still in the bundle.
+
+
+        See https://emudhra.we-have-a-problem.com/ and
+
+        https://bugzilla.mozilla.org/show_bug.cgi?id=2083449
+
+
+        Testing (arm64, local Docker, built with --pull):
+
+
+        Each image was built only up to its trust-store setup steps, from master
+
+        (old) and from this branch (new). curl inside the image was then pointed
+
+        at dv-g3b-emudhra.we-have-a-problem.com and
+
+        dv-g3b-aaa-emudhra.we-have-a-problem.com. Orin represents the noble
+
+        images and TX2 the bionic ones, since their setup steps are identical.
+
+
+        - bionic old (ca-certificates 20230311ubuntu0.18.04.1): connects to both
+          hosts, so it is vulnerable.
+        - bionic new: rejected by both hosts (curl exit 60), so it is fixed.
+
+        - bionic new: developer.nvidia.com and repo.download.nvidia.com still
+          verify with the two roots removed.
+        - noble old and new: both installed 20260816ubuntu0.24.04.1 from the
+          archive and were rejected by both hosts. A fresh build of master is
+          already patched; the exposure is images built before 2026-10-20.
+        - noble new, downgraded to ca-certificates 20240203: connects to both
+          hosts. This confirms the rejection above comes from the new package.
+        - noble guard: rejects the downgraded 20240203 package.
+
+
+        Not yet tested: full image builds, which add the BSP download and the
+
+        NVIDIA package steps.
+      footer:
+        Change-type: patch
+        change-type: patch
+      author: Sam Duffield
+      nested: []
+  version: 0.1.7
+  title: ""
+  date: 2026-12-14T14:02:19.972Z
+- commits:
     - subject: "Jetson AGX Thor Devkit: Add XFCE, CUDA and Gstreamer sample Dockerfile"
       hash: 478aa12df08a60d048e27e065d10d2169e14abbc
       body: ""

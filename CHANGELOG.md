@@ -4,6 +4,11 @@ Change log
 # v0.0.2
 ## (2021-08-05)
 
+# v0.1.7
+## (2026-12-14)
+
+* Guard against trusting the compromised eMudhra intermediates [Sam Duffield]
+
 # v0.1.6
 ## (2026-09-23)
 
